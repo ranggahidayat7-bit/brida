@@ -1,0 +1,365 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { signIn, useSession } from 'next-auth/react';
+import { motion } from 'framer-motion';
+import { useTheme } from 'next-themes';
+import { Eye, EyeOff, Moon, Sun, UserPlus, Check, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+
+export default function Register() {
+  const [formData, setFormData] = useState({
+    username: '',
+    password: '',
+    confirmPassword: '',
+    name: '',
+    email: '',
+    role: 'user' // Default role adalah user
+  });
+  
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  
+  const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const { data: session } = useSession();
+  
+  // Redirect jika sudah login
+  useEffect(() => {
+    if (session) {
+      if (session.user.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
+    }
+  }, [session, router]);
+  
+  // Mengatasi hydration mismatch dengan next-themes
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Clear error for this field when user types
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+  
+  const validateForm = () => {
+    const newErrors = {};
+    
+    // Validasi username
+    if (!formData.username.trim()) {
+      newErrors.username = 'Username tidak boleh kosong';
+    } else if (formData.username.length < 4) {
+      newErrors.username = 'Username minimal 4 karakter';
+    }
+    
+    // Validasi password
+    if (!formData.password) {
+      newErrors.password = 'Password tidak boleh kosong';
+    } else if (formData.password.length < 6) {
+      newErrors.password = 'Password minimal 6 karakter';
+    }
+    
+    // Validasi konfirmasi password
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'Konfirmasi password tidak cocok';
+    }
+    
+    // Validasi nama
+    if (!formData.name.trim()) {
+      newErrors.name = 'Nama tidak boleh kosong';
+    }
+    
+    // Validasi email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email tidak boleh kosong';
+    } else if (!emailRegex.test(formData.email)) {
+      newErrors.email = 'Format email tidak valid';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+  
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+    
+    setLoading(true);
+    setMessage({ type: '', text: '' });
+    
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Terjadi kesalahan saat mendaftar');
+      }
+      
+      setMessage({
+        type: 'success',
+        text: 'Pendaftaran berhasil! Anda akan dialihkan ke halaman login.'
+      });
+      
+      // Redirect ke halaman login setelah 2 detik
+      setTimeout(() => {
+        router.push('/login');
+      }, 2000);
+      
+    } catch (error) {
+      setMessage({
+        type: 'error',
+        text: error.message
+      });
+      setLoading(false);
+    }
+  };
+  
+  // Animasi untuk elemen-elemen UI
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.3
+      }
+    }
+  };
+  
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { type: 'spring', stiffness: 100 }
+    }
+  };
+  
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 to-white dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+      {/* Toggle tema (light/dark mode) */}
+      {mounted && (
+        <button 
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className="absolute top-4 right-4 p-2 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-soft backdrop-blur-sm transition-all duration-300 hover:scale-110"
+          aria-label="Toggle theme"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-5 h-5 text-amber-400" />
+          ) : (
+            <Moon className="w-5 h-5 text-sky-700" />
+          )}
+        </button>
+      )}
+      
+      <motion.div 
+        className="w-full max-w-md"
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+      >
+        {/* Card dengan efek Neumorphism */}
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft p-8 mx-auto backdrop-blur-sm border border-sky-100 dark:border-gray-700 transition-all duration-300">
+          <motion.div variants={itemVariants} className="text-center mb-8">
+            <div className="mx-auto w-20 h-20 mb-4 bg-sky-100 dark:bg-sky-900/30 rounded-full flex items-center justify-center">
+              <UserPlus className="w-10 h-10 text-sky-500 dark:text-sky-400" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Buat Akun Baru</h1>
+            <p className="text-gray-600 dark:text-gray-300 mt-2">Daftar untuk mengakses sistem</p>
+          </motion.div>
+          
+          {message.text && (
+            <motion.div 
+              variants={itemVariants}
+              className={`mb-6 p-3 ${message.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-300'} text-sm rounded flex items-start gap-2`}
+            >
+              {message.type === 'success' ? (
+                <Check className="w-5 h-5 mt-0.5 flex-shrink-0" />
+              ) : (
+                <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+              )}
+              <span>{message.text}</span>
+            </motion.div>
+          )}
+          
+          <form onSubmit={handleSubmit}>
+            <motion.div variants={itemVariants} className="mb-4">
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Nama Lengkap
+              </label>
+              <div className="relative">
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.name ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white`}
+                  placeholder="Masukkan nama lengkap"
+                />
+              </div>
+              {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-4">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Email
+              </label>
+              <div className="relative">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.email ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white`}
+                  placeholder="Masukkan email"
+                />
+              </div>
+              {errors.email && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-4">
+              <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Username
+              </label>
+              <div className="relative">
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  value={formData.username}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.username ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white`}
+                  placeholder="Masukkan username"
+                />
+              </div>
+              {errors.username && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.username}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-4">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.password ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white`}
+                  placeholder="Masukkan password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-sky-500 dark:hover:text-sky-400 transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+              {errors.password && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-6">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Konfirmasi Password
+              </label>
+              <div className="relative">
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.confirmPassword ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white`}
+                  placeholder="Konfirmasi password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-sky-500 dark:hover:text-sky-400 transition-colors"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+              {errors.confirmPassword && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.confirmPassword}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-6">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 px-4 bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-medium rounded-xl shadow-soft-md hover:shadow-soft-lg transform hover:scale-[1.01] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <div className="flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                    <span>Memproses...</span>
+                  </div>
+                ) : (
+                  'Daftar'
+                )}
+              </button>
+            </motion.div>
+          </form>
+          
+          <motion.div variants={itemVariants} className="text-center mt-6">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Sudah punya akun?{' '}
+              <Link 
+                href="/login" 
+                className="text-sky-500 dark:text-sky-400 hover:text-sky-600 dark:hover:text-sky-300 font-medium transition-colors"
+              >
+                Masuk sekarang
+              </Link>
+            </p>
+          </motion.div>
+        </div>
+        
+        <motion.div variants={itemVariants} className="text-center mt-8 text-sm text-gray-500 dark:text-gray-400">
+          &copy; {new Date().getFullYear()} Sistem Presensi Modern. All rights reserved.
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
