@@ -82,6 +82,9 @@ export async function PUT(request, { params }) {
       );
     }
     
+    // Simpan status sebelumnya untuk notifikasi
+    const previousStatus = task.status;
+    
     // Jika ada komentar, tambahkan ke array comments
     if (comment && comment.trim()) {
       task.comments.push({
@@ -99,49 +102,50 @@ export async function PUT(request, { params }) {
     
     // Update status jika diberikan
     if (status && ['pending', 'review', 'revision', 'done'].includes(status)) {
-      const previousStatus = task.status;
       task.status = status;
       
       // Jika status done, set completedAt
       if (status === 'done' && !task.completedAt) {
         task.completedAt = new Date();
       }
-      
-      // Buat notifikasi jika status berubah menjadi done
-      if (status === 'done' && previousStatus !== 'done') {
-        try {
-          const Notification = (await import('@/models/Notification')).default;
-          await Notification.create({
-            userId: task.userId,
-            type: 'task_done',
-            title: 'Tugas Selesai',
-            message: `Tugas "${task.title}" telah ditandai sebagai selesai oleh admin.`,
-            link: `/dashboard/tasks`,
-            taskId: task._id,
-            read: false,
-          });
-        } catch (notifError) {
-          console.error('Error creating notification:', notifError);
-          // Jangan gagalkan request jika notifikasi gagal dibuat
-        }
+    }
+    
+    // Buat notifikasi jika status berubah menjadi done
+    if (task.status === 'done' && previousStatus !== 'done') {
+      try {
+        const Notification = (await import('@/models/Notification')).default;
+        await Notification.create({
+          userId: task.userId,
+          type: 'task_done',
+          title: 'Tugas Selesai',
+          message: `Tugas "${task.title}" telah ditandai sebagai selesai oleh admin.`,
+          link: `/dashboard/tasks`,
+          taskId: task._id,
+          read: false,
+        });
+      } catch (notifError) {
+        console.error('Error creating notification:', notifError);
+        // Jangan gagalkan request jika notifikasi gagal dibuat
       }
-      
-      // Buat notifikasi jika ada komentar baru (revisi)
-      if (comment && comment.trim() && previousStatus !== 'revision') {
-        try {
-          const Notification = (await import('@/models/Notification')).default;
-          await Notification.create({
-            userId: task.userId,
-            type: 'task_revision',
-            title: 'Tugas Perlu Revisi',
-            message: `Tugas "${task.title}" memerlukan revisi. Silakan cek komentar dari admin.`,
-            link: `/dashboard/tasks`,
-            taskId: task._id,
-            read: false,
-          });
-        } catch (notifError) {
-          console.error('Error creating notification:', notifError);
-        }
+    }
+    
+    // Buat notifikasi jika ada komentar baru (revisi)
+    // Notifikasi dibuat setiap kali admin menambahkan komentar baru
+    if (comment && comment.trim()) {
+      try {
+        const Notification = (await import('@/models/Notification')).default;
+        await Notification.create({
+          userId: task.userId,
+          type: 'task_revision',
+          title: 'Tugas Perlu Revisi',
+          message: `Tugas "${task.title}" memerlukan revisi. Silakan cek komentar dari admin.`,
+          link: `/dashboard/tasks`,
+          taskId: task._id,
+          read: false,
+        });
+        console.log('✅ Notifikasi revisi berhasil dibuat untuk task:', task._id);
+      } catch (notifError) {
+        console.error('❌ Error creating notification:', notifError);
       }
     }
     

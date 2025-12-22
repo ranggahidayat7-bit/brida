@@ -9,6 +9,7 @@ import { id } from 'date-fns/locale';
 export default function AdminTasksPage() {
   const { data: session } = useSession();
   const [tasks, setTasks] = useState([]);
+  const [allTasks, setAllTasks] = useState([]); // Untuk counting
   const [loading, setLoading] = useState(true);
   const [selectedTask, setSelectedTask] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -20,8 +21,22 @@ export default function AdminTasksPage() {
   useEffect(() => {
     if (session) {
       fetchTasks();
+      fetchAllTasksForCount(); // Fetch semua untuk counting
     }
   }, [session, selectedStatus, page]);
+
+  // Fetch semua tugas untuk counting (tanpa pagination)
+  const fetchAllTasksForCount = async () => {
+    try {
+      const response = await fetch('/api/admin/tasks?limit=1000'); // Ambil banyak untuk counting
+      if (response.ok) {
+        const data = await response.json();
+        setAllTasks(data.tasks || []);
+      }
+    } catch (error) {
+      console.error('Error fetching all tasks for count:', error);
+    }
+  };
 
   const fetchTasks = async () => {
     try {
@@ -67,6 +82,7 @@ export default function AdminTasksPage() {
         alert('Komentar berhasil ditambahkan');
         setComment('');
         fetchTasks();
+        fetchAllTasksForCount(); // Refresh count juga
         // Update selected task
         const updatedResponse = await fetch(`/api/tasks/${selectedTask._id}`);
         if (updatedResponse.ok) {
@@ -106,6 +122,7 @@ export default function AdminTasksPage() {
         setShowModal(false);
         setSelectedTask(null);
         fetchTasks();
+        fetchAllTasksForCount(); // Refresh count juga
       } else {
         alert('Gagal update status: ' + data.message);
       }
@@ -158,7 +175,7 @@ export default function AdminTasksPage() {
               }`}
             >
               {status === 'all' ? 'Semua' : getStatusText(status)} 
-              {status !== 'all' && ` (${tasks.filter(t => t.status === status).length})`}
+              {status !== 'all' && ` (${allTasks.filter(t => t.status === status).length})`}
             </button>
           ))}
         </div>
