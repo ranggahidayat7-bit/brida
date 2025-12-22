@@ -97,9 +97,15 @@ export async function POST(request) {
       });
     } catch (error) {
       console.error('Error saving file:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name
+      });
       return NextResponse.json({
         success: false,
-        message: 'Failed to save file to server'
+        message: error.message || 'Failed to save file to server',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
       }, { status: 500 });
     }
   } catch (error) {
