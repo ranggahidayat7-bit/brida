@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { writeFile, mkdir, unlink } from 'fs/promises';
-import { join } from 'path';
-import { existsSync } from 'fs';
 import User from '@/models/User';
 import dbConnect from '@/lib/dbConnect';
+import { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } from '@/lib/cloudinary';
 
 export async function POST(request) {
   try {
@@ -66,16 +64,6 @@ export async function POST(request) {
         fileExtension = 'pdf';
     }
     
-    // Create unique filename
-    const fileName = `application-letter-${session.user.id}-${Date.now()}.${fileExtension}`;
-    
-    // Create uploads/documents directory if it doesn't exist
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'documents');
-    
-    if (!existsSync(uploadDir)) {
-      await mkdir(uploadDir, { recursive: true });
-    }
-    
     try {
       // Dapatkan user dari database
       const user = await User.findById(session.user.id);
@@ -86,43 +74,43 @@ export async function POST(request) {
         }, { status: 404 });
       }
       
-      // Simpan path file lama untuk dihapus nanti
+      // Simpan public_id file lama untuk dihapus nanti
       const oldApplicationLetter = user.applicationLetter;
+      const oldPublicId = extractPublicIdFromUrl(oldApplicationLetter);
       
       // Convert the file to a Buffer
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
       
-      // Write the file to the server
-      const filePath = join(uploadDir, fileName);
-      await writeFile(filePath, buffer);
+      // Create unique public_id
+      const publicId = `documents/application-letter-${session.user.id}-${Date.now()}`;
       
-      // Create file URL
-      const fileUrl = `/uploads/documents/${fileName}`;
+      // Upload ke Cloudinary
+      console.log('Uploading document to Cloudinary...');
+      const result = await uploadToCloudinary(buffer, 'documents', publicId);
       
-      // Update user profile in database
-      user.applicationLetter = fileUrl;
+      console.log('Document upload successful:', result.secure_url);
+      
+      // Update user profile in database dengan URL dari Cloudinary
+      user.applicationLetter = result.secure_url;
       await user.save();
       
-      // Hapus file lama jika ada
-      if (oldApplicationLetter && oldApplicationLetter !== '') {
+      // Hapus file lama dari Cloudinary jika ada
+      if (oldPublicId) {
         try {
-          const oldFilePath = join(process.cwd(), 'public', oldApplicationLetter);
-          if (existsSync(oldFilePath)) {
-            await unlink(oldFilePath);
-            console.log('Old application letter deleted:', oldApplicationLetter);
-          }
+          await deleteFromCloudinary(oldPublicId);
+          console.log('Old application letter deleted from Cloudinary');
         } catch (deleteError) {
-          // Hanya log error tapi tetap lanjutkan dengan return success
-          console.error('Error deleting old application letter:', deleteError);
+          console.error('Error deleting old document from Cloudinary:', deleteError);
+          // Continue even if delete fails
         }
       }
       
       // Return success response
       return NextResponse.json({
         success: true,
-        fileUrl: fileUrl,
-        message: 'Document uploaded successfully'
+        fileUrl: result.secure_url,
+        message: 'Document uploaded successfully to Cloudinary'
       });
     } catch (error) {
       console.error('Error saving file:', error);

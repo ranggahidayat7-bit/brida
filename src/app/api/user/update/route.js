@@ -4,8 +4,7 @@ import User from '@/models/User';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../auth/[...nextauth]/route';
 import bcrypt from 'bcryptjs';
-import fs from 'fs';
-import path from 'path';
+import { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } from '@/lib/cloudinary';
 
 export async function PUT(request) {
   try {
@@ -102,60 +101,54 @@ export async function PUT(request) {
     
     // Proses upload foto profil jika ada
     if (profileImage && profileImage.size > 0) {
-      // Buat direktori jika belum ada
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'profiles');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      
-      // Hapus foto lama jika ada
+      // Hapus foto lama dari Cloudinary jika ada
       if (user.profileImage && user.profileImage !== '/uploads/dummy-profile.jpg') {
-        const oldImagePath = path.join(process.cwd(), 'public', user.profileImage);
-        if (fs.existsSync(oldImagePath)) {
-          fs.unlinkSync(oldImagePath);
+        const oldPublicId = extractPublicIdFromUrl(user.profileImage);
+        if (oldPublicId && !oldPublicId.includes('default-avatar')) {
+          try {
+            await deleteFromCloudinary(oldPublicId);
+          } catch (error) {
+            console.error('Error deleting old profile image:', error);
+          }
         }
       }
       
-      // Simpan foto baru
-      const fileExtension = profileImage.name.split('.').pop();
-      const fileName = `${user._id}-${Date.now()}.${fileExtension}`;
-      const filePath = path.join(uploadDir, fileName);
-      
-      // Baca file dari FormData dan simpan ke disk
+      // Convert file to buffer
       const fileBuffer = await profileImage.arrayBuffer();
-      fs.writeFileSync(filePath, Buffer.from(fileBuffer));
+      const buffer = Buffer.from(fileBuffer);
       
-      // Update path foto di database
-      user.profileImage = `/uploads/profiles/${fileName}`;
+      // Upload ke Cloudinary
+      const publicId = `profiles/profile-${user._id}-${Date.now()}`;
+      const result = await uploadToCloudinary(buffer, 'profiles', publicId);
+      
+      // Update path foto di database dengan URL Cloudinary
+      user.profileImage = result.secure_url;
     }
     
     // Proses upload surat permohonan jika ada
     if (applicationLetter && applicationLetter.size > 0) {
-      // Buat direktori jika belum ada
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'documents');
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      
-      // Hapus file lama jika ada
+      // Hapus file lama dari Cloudinary jika ada
       if (user.applicationLetter) {
-        const oldFilePath = path.join(process.cwd(), 'public', user.applicationLetter);
-        if (fs.existsSync(oldFilePath)) {
-          fs.unlinkSync(oldFilePath);
+        const oldPublicId = extractPublicIdFromUrl(user.applicationLetter);
+        if (oldPublicId) {
+          try {
+            await deleteFromCloudinary(oldPublicId);
+          } catch (error) {
+            console.error('Error deleting old application letter:', error);
+          }
         }
       }
       
-      // Simpan file baru
-      const fileExtension = applicationLetter.name.split('.').pop();
-      const fileName = `application-${user._id}-${Date.now()}.${fileExtension}`;
-      const filePath = path.join(uploadDir, fileName);
-      
-      // Baca file dari FormData dan simpan ke disk
+      // Convert file to buffer
       const fileBuffer = await applicationLetter.arrayBuffer();
-      fs.writeFileSync(filePath, Buffer.from(fileBuffer));
+      const buffer = Buffer.from(fileBuffer);
       
-      // Update path file di database
-      user.applicationLetter = `/uploads/documents/${fileName}`;
+      // Upload ke Cloudinary
+      const publicId = `documents/application-letter-${user._id}-${Date.now()}`;
+      const result = await uploadToCloudinary(buffer, 'documents', publicId);
+      
+      // Update path file di database dengan URL Cloudinary
+      user.applicationLetter = result.secure_url;
     }
     
     await user.save();

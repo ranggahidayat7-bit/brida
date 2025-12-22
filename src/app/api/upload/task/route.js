@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../auth/[...nextauth]/route';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
-import { existsSync } from 'fs';
+import { uploadToCloudinary } from '@/lib/cloudinary';
 
 export async function POST(request) {
   try {
@@ -52,37 +50,28 @@ export async function POST(request) {
       }, { status: 400 });
     }
     
-    // Get file extension
+    // Get original filename
     const originalName = file.name;
-    const fileExtension = originalName.split('.').pop();
-    
-    // Create unique filename
-    const fileName = `task-${session.user.id}-${Date.now()}.${fileExtension}`;
-    
-    // Create uploads/tasks directory if it doesn't exist
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'tasks');
-    
-    if (!existsSync(uploadDir)) {
-      await mkdir(uploadDir, { recursive: true });
-    }
     
     // Convert the file to a Buffer
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
     
-    // Write the file to the server
-    const filePath = join(uploadDir, fileName);
-    await writeFile(filePath, buffer);
+    // Create unique public_id
+    const publicId = `tasks/task-${session.user.id}-${Date.now()}`;
     
-    // Create file URL
-    const fileUrl = `/uploads/tasks/${fileName}`;
+    // Upload ke Cloudinary
+    console.log('Uploading task file to Cloudinary...');
+    const result = await uploadToCloudinary(buffer, 'tasks', publicId);
+    
+    console.log('Task file upload successful:', result.secure_url);
     
     // Return success response
     return NextResponse.json({
       success: true,
-      fileUrl: fileUrl,
+      fileUrl: result.secure_url,
       fileName: originalName,
-      message: 'File tugas berhasil diupload'
+      message: 'File tugas berhasil diupload ke Cloudinary'
     });
   } catch (error) {
     console.error('Error processing upload:', error);

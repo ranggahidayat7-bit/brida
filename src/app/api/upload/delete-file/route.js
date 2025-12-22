@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { unlink } from 'fs/promises';
-import { join } from 'path';
-import { existsSync } from 'fs';
+import { deleteFile } from '@/lib/fileHelper';
 
 export async function POST(request) {
   try {
@@ -28,34 +26,20 @@ export async function POST(request) {
       }, { status: 400 });
     }
 
-    // Pastikan file path valid dan berada di dalam folder uploads
-    if (!filePath.startsWith('/uploads/')) {
-      return NextResponse.json({ 
-        success: false, 
-        message: 'Invalid file path' 
-      }, { status: 400 });
-    }
-
-    // Konversi path dari URL ke path file sistem
-    // /uploads/profiles/file.jpg -> public/uploads/profiles/file.jpg
-    const fullPath = join(process.cwd(), 'public', filePath);
+    // Hapus file (support Cloudinary URL dan local path)
+    const deleted = await deleteFile(filePath);
     
-    // Cek apakah file ada
-    if (!existsSync(fullPath)) {
-      // Jika file tidak ada, anggap saja berhasil
+    if (deleted) {
       return NextResponse.json({
         success: true,
-        message: 'File not found, but operation considered successful'
+        message: 'File deleted successfully'
       });
+    } else {
+      return NextResponse.json({
+        success: false,
+        message: 'Failed to delete file'
+      }, { status: 500 });
     }
-    
-    // Hapus file
-    await unlink(fullPath);
-    
-    return NextResponse.json({
-      success: true,
-      message: 'File deleted successfully'
-    });
   } catch (error) {
     console.error('Error deleting file:', error);
     return NextResponse.json({ 

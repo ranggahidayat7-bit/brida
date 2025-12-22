@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
-import { existsSync } from 'fs';
 import User from '@/models/User';
 import dbConnect from '@/lib/dbConnect';
-import { deleteFile } from '@/lib/fileHelper';
+import { uploadToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } from '@/lib/cloudinary';
 
 export async function POST(request) {
   try {
@@ -48,21 +45,6 @@ export async function POST(request) {
       return NextResponse.json({ message: 'File too large (max 3MB)' }, { status: 400 });
     }
     
-    // Get file extension
-    const fileExtension = fileType.split('/')[1];
-    
-    // Create unique filename
-    const fileName = `profile-${session.user.id}-${Date.now()}.${fileExtension}`;
-    
-    // Create uploads/profiles directory if it doesn't exist
-    const uploadDir = join(process.cwd(), 'public', 'uploads', 'profiles');
-    console.log('Upload directory:', uploadDir);
-    
-    if (!existsSync(uploadDir)) {
-      console.log('Creating upload directory...');
-      await mkdir(uploadDir, { recursive: true });
-    }
-    
     try {
       // Dapatkan user dari database
       const user = await User.findById(session.user.id);
@@ -74,36 +56,44 @@ export async function POST(request) {
         }, { status: 404 });
       }
       
-      // Simpan path file lama untuk dihapus nanti
+      // Simpan public_id file lama untuk dihapus nanti
       const oldProfileImage = user.profileImage;
+      const oldPublicId = extractPublicIdFromUrl(oldProfileImage);
       
       // Convert the file to a Buffer
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
       
-      // Write the file to the server
-      const filePath = join(uploadDir, fileName);
-      console.log('Writing file to:', filePath);
-      await writeFile(filePath, buffer);
+      // Create unique public_id
+      const publicId = `profiles/profile-${session.user.id}-${Date.now()}`;
       
-      // Create file URL
-      const fileUrl = `/uploads/profiles/${fileName}`;
+      // Upload ke Cloudinary
+      console.log('Uploading to Cloudinary...');
+      const result = await uploadToCloudinary(buffer, 'profiles', publicId);
       
-      // Update user profile in database
-      user.profileImage = fileUrl;
+      console.log('Upload successful:', result.secure_url);
+      
+      // Update user profile in database dengan URL dari Cloudinary
+      user.profileImage = result.secure_url;
       await user.save();
-      console.log('User profile updated with new image:', fileUrl);
+      console.log('User profile updated with new image:', result.secure_url);
       
-      // Hapus file lama jika ada dan bukan file default
-      if (oldProfileImage && oldProfileImage !== '' && !oldProfileImage.includes('default-avatar')) {
-        await deleteFile(oldProfileImage);
+      // Hapus file lama dari Cloudinary jika ada
+      if (oldPublicId && !oldPublicId.includes('default-avatar')) {
+        try {
+          await deleteFromCloudinary(oldPublicId);
+          console.log('Old profile image deleted from Cloudinary');
+        } catch (deleteError) {
+          console.error('Error deleting old image from Cloudinary:', deleteError);
+          // Continue even if delete fails
+        }
       }
       
       // Return success response
       return NextResponse.json({
         success: true,
-        fileUrl: fileUrl,
-        message: 'Image uploaded successfully'
+        fileUrl: result.secure_url,
+        message: 'Image uploaded successfully to Cloudinary'
       });
     } catch (error) {
       console.error('Error saving file:', error);
