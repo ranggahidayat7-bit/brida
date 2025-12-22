@@ -1,11 +1,5 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error('MONGODB_URI harus ditentukan di file .env.local');
-}
-
 let cached = global.mongoose;
 
 if (!cached) {
@@ -13,6 +7,13 @@ if (!cached) {
 }
 
 async function connectToDatabase() {
+  // Check MONGODB_URI saat runtime, bukan saat build time
+  const MONGODB_URI = process.env.MONGODB_URI;
+
+  if (!MONGODB_URI) {
+    throw new Error('MONGODB_URI harus ditentukan di environment variables');
+  }
+
   if (cached.conn) {
     return cached.conn;
   }
