@@ -17,7 +17,12 @@ export const authOptions = {
           throw new Error('Username dan password diperlukan');
         }
 
-        await connectToDatabase();
+        try {
+          await connectToDatabase();
+        } catch (error) {
+          console.error('Database connection error in auth:', error);
+          throw new Error('Gagal terhubung ke database. Silakan coba lagi.');
+        }
 
         // Cari user berdasarkan username
         const user = await User.findOne({ username: credentials.username }).select('+password');
