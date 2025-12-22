@@ -122,12 +122,26 @@ export default function Register() {
       const data = await response.json();
       
       if (!response.ok) {
-        throw new Error(data.message || 'Terjadi kesalahan saat mendaftar');
+        // Tampilkan error detail yang lebih spesifik
+        let errorMessage = data.message || 'Terjadi kesalahan saat mendaftar';
+        
+        // Deteksi berbagai jenis error dan berikan pesan yang lebih jelas
+        if (errorMessage.includes('bad auth') || errorMessage.includes('authentication failed')) {
+          errorMessage = '❌ Error Database: Koneksi ke database gagal. Kemungkinan penyebab:\n\n• Username atau password MongoDB tidak valid\n• IP Address belum diwhitelist di MongoDB Atlas\n• Koneksi internet bermasalah\n\nSilakan hubungi administrator.';
+        } else if (errorMessage.includes('Username sudah digunakan')) {
+          errorMessage = '⚠️ Username "' + formData.username + '" sudah terdaftar. Silakan gunakan username lain.';
+        } else if (errorMessage.includes('Email sudah digunakan')) {
+          errorMessage = '⚠️ Email "' + formData.email + '" sudah terdaftar. Silakan gunakan email lain atau login.';
+        } else if (errorMessage.includes('ENOTFOUND') || errorMessage.includes('ETIMEDOUT')) {
+          errorMessage = '🌐 Koneksi ke server database gagal. Periksa koneksi internet Anda.';
+        }
+        
+        throw new Error(errorMessage);
       }
       
       setMessage({
         type: 'success',
-        text: 'Pendaftaran berhasil! Anda akan dialihkan ke halaman login.'
+        text: '✅ Pendaftaran berhasil! Anda akan dialihkan ke halaman login.'
       });
       
       // Redirect ke halaman login setelah 2 detik
@@ -201,14 +215,14 @@ export default function Register() {
           {message.text && (
             <motion.div 
               variants={itemVariants}
-              className={`mb-6 p-3 ${message.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-300'} text-sm rounded flex items-start gap-2`}
+              className={`mb-6 p-4 ${message.type === 'success' ? 'bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 text-green-700 dark:text-green-300' : 'bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-700 dark:text-red-300'} text-sm rounded flex items-start gap-2`}
             >
               {message.type === 'success' ? (
                 <Check className="w-5 h-5 mt-0.5 flex-shrink-0" />
               ) : (
                 <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
               )}
-              <span>{message.text}</span>
+              <span className="whitespace-pre-line">{message.text}</span>
             </motion.div>
           )}
           

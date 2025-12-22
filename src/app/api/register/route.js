@@ -14,8 +14,28 @@ export async function POST(request) {
       );
     }
 
-    // Connect ke database
-    await connectToDatabase();
+    // Connect ke database dengan error handling yang lebih baik
+    try {
+      await connectToDatabase();
+    } catch (dbError) {
+      console.error('Database connection error:', dbError);
+      
+      // Berikan pesan error yang lebih spesifik untuk masalah database
+      let errorMessage = 'Error detail: bad auth : authentication failed';
+      
+      if (dbError.message.includes('bad auth')) {
+        errorMessage = 'Error detail: bad auth : authentication failed - Kredensial MongoDB tidak valid';
+      } else if (dbError.message.includes('ENOTFOUND')) {
+        errorMessage = 'Error detail: ENOTFOUND - Tidak dapat menemukan server database';
+      } else if (dbError.message.includes('ETIMEDOUT')) {
+        errorMessage = 'Error detail: ETIMEDOUT - Koneksi ke database timeout';
+      }
+      
+      return NextResponse.json(
+        { message: errorMessage },
+        { status: 503 }
+      );
+    }
 
     // Cek apakah username sudah ada
     const existingUsername = await User.findOne({ username });
@@ -59,8 +79,16 @@ export async function POST(request) {
     );
   } catch (error) {
     console.error('Error registering user:', error);
+    
+    // Berikan error detail yang lebih informatif
+    let errorMessage = `Error detail: ${error.message}`;
+    
+    if (error.code === 11000) {
+      errorMessage = 'Error: Data duplikat terdeteksi (username atau email sudah terdaftar)';
+    }
+    
     return NextResponse.json(
-      { message: `Error detail: ${error.message}` },
+      { message: errorMessage },
       { status: 500 }
     );
   }
