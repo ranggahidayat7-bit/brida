@@ -15,24 +15,83 @@ export default function NotificationBell() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let isMounted = true;
+    let interval = null;
+    
     if (session) {
-      fetchNotifications();
+      // Fetch immediately dengan error handling
+      fetchNotifications().catch((error) => {
+        if (isMounted) {
+          console.warn('Initial notification fetch failed:', error);
+        }
+      });
+      
       // Poll untuk update notifikasi setiap 30 detik
-      const interval = setInterval(fetchNotifications, 30000);
-      return () => clearInterval(interval);
+      interval = setInterval(() => {
+        if (isMounted) {
+          fetchNotifications().catch((error) => {
+            console.warn('Polling notification fetch failed:', error);
+          });
+        }
+      }, 30000);
+    } else {
+      // Reset state jika tidak ada session
+      setNotifications([]);
+      setUnreadCount(0);
     }
+    
+    // Cleanup function
+    return () => {
+      isMounted = false;
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
   }, [session]);
 
   const fetchNotifications = async () => {
     try {
-      const response = await fetch('/api/notifications?unreadOnly=false&limit=10');
+      setLoading(true);
+      
+      // Buat AbortController untuk timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 detik timeout
+      
+      const response = await fetch('/api/notifications?unreadOnly=false&limit=10', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
+      
+      clearTimeout(timeoutId);
+      
       if (response.ok) {
         const data = await response.json();
         setNotifications(data.notifications || []);
         setUnreadCount(data.unreadCount || 0);
+      } else {
+        // Jika response tidak OK, log error tapi jangan crash
+        console.warn('Failed to fetch notifications:', response.status, response.statusText);
+        // Set empty state jika error
+        setNotifications([]);
+        setUnreadCount(0);
       }
     } catch (error) {
-      console.error('Error fetching notifications:', error);
+      // Handle berbagai jenis error
+      if (error.name === 'AbortError') {
+        console.warn('Notification fetch timeout');
+      } else if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+        console.warn('Network error: Could not connect to server. Make sure the server is running.');
+      } else {
+        console.error('Error fetching notifications:', error);
+      }
+      // Set empty state jika error (jangan crash aplikasi)
+      setNotifications([]);
+      setUnreadCount(0);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -52,9 +111,12 @@ export default function NotificationBell() {
           prev.map(n => n._id === notificationId ? { ...n, read: true } : n)
         );
         setUnreadCount(prev => Math.max(0, prev - 1));
+      } else {
+        console.warn('Failed to mark notification as read:', response.status);
       }
     } catch (error) {
       console.error('Error marking notification as read:', error);
+      // Jangan throw error, hanya log
     }
   };
 
@@ -72,9 +134,12 @@ export default function NotificationBell() {
       if (response.ok) {
         setNotifications(prev => prev.map(n => ({ ...n, read: true })));
         setUnreadCount(0);
+      } else {
+        console.warn('Failed to mark all notifications as read:', response.status);
       }
     } catch (error) {
       console.error('Error marking all as read:', error);
+      // Jangan throw error, hanya log
     } finally {
       setLoading(false);
     }

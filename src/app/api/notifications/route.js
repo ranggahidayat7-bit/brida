@@ -11,12 +11,22 @@ export async function GET(request) {
     
     if (!session) {
       return NextResponse.json(
-        { message: 'Unauthorized' },
+        { message: 'Unauthorized', notifications: [], unreadCount: 0 },
         { status: 401 }
       );
     }
     
-    await connectToDatabase();
+    try {
+      await connectToDatabase();
+    } catch (dbError) {
+      console.error('Database connection error in notifications:', dbError);
+      // Return empty data instead of error to prevent crash
+      return NextResponse.json({ 
+        notifications: [],
+        unreadCount: 0,
+        error: 'Database connection failed'
+      });
+    }
     
     const { searchParams } = new URL(request.url);
     const unreadOnly = searchParams.get('unreadOnly') === 'true';
@@ -28,27 +38,39 @@ export async function GET(request) {
       query.read = false;
     }
     
-    const notifications = await Notification.find(query)
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .lean();
+    let notifications = [];
+    let unreadCount = 0;
     
-    // Count unread
-    const unreadCount = await Notification.countDocuments({
-      userId: session.user.id,
-      read: false,
-    });
+    try {
+      notifications = await Notification.find(query)
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .lean();
+      
+      // Count unread
+      unreadCount = await Notification.countDocuments({
+        userId: session.user.id,
+        read: false,
+      });
+    } catch (queryError) {
+      console.error('Error querying notifications:', queryError);
+      // Return empty data instead of error
+      notifications = [];
+      unreadCount = 0;
+    }
     
     return NextResponse.json({ 
-      notifications,
-      unreadCount 
+      notifications: notifications || [],
+      unreadCount: unreadCount || 0
     });
   } catch (error) {
-    console.error('Error fetching notifications:', error);
-    return NextResponse.json(
-      { message: 'Error fetching notifications', error: error.message },
-      { status: 500 }
-    );
+    console.error('Error in notifications API:', error);
+    // Return empty data instead of error to prevent frontend crash
+    return NextResponse.json({ 
+      notifications: [],
+      unreadCount: 0,
+      error: error.message 
+    }, { status: 500 });
   }
 }
 

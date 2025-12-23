@@ -31,6 +31,13 @@ export default function RootLayout({ children }) {
                 document.documentElement.classList.remove('dark');
               }
             } catch (e) {}
+            
+            // Global error handler untuk unhandled promise rejections
+            window.addEventListener('unhandledrejection', function(event) {
+              console.warn('Unhandled promise rejection caught:', event.reason);
+              // Prevent default browser error logging
+              event.preventDefault();
+            });
           })();
         `}} />
       </head>

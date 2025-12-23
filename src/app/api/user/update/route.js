@@ -118,7 +118,7 @@ export async function PUT(request) {
       const buffer = Buffer.from(fileBuffer);
       
       // Upload ke Cloudinary
-      const publicId = `profiles/profile-${user._id}-${Date.now()}`;
+      const publicId = `profile-${user._id}-${Date.now()}`;
       const result = await uploadToCloudinary(buffer, 'profiles', publicId);
       
       // Update path foto di database dengan URL Cloudinary
@@ -144,7 +144,7 @@ export async function PUT(request) {
       const buffer = Buffer.from(fileBuffer);
       
       // Upload ke Cloudinary
-      const publicId = `documents/application-letter-${user._id}-${Date.now()}`;
+      const publicId = `application-letter-${user._id}-${Date.now()}`;
       const result = await uploadToCloudinary(buffer, 'documents', publicId);
       
       // Update path file di database dengan URL Cloudinary

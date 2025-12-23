@@ -15,6 +15,7 @@ export default function Register() {
     confirmPassword: '',
     name: '',
     email: '',
+    registrationCode: '',
     role: 'user' // Default role adalah user
   });
   
@@ -94,6 +95,13 @@ export default function Register() {
       newErrors.email = 'Email tidak boleh kosong';
     } else if (!emailRegex.test(formData.email)) {
       newErrors.email = 'Format email tidak valid';
+    }
+    
+    // Validasi registration code
+    if (!formData.registrationCode.trim()) {
+      newErrors.registrationCode = 'Kode registrasi tidak boleh kosong';
+    } else if (!/^\d{6}$/.test(formData.registrationCode)) {
+      newErrors.registrationCode = 'Kode registrasi harus 6 digit angka';
     }
     
     setErrors(newErrors);
@@ -337,6 +345,30 @@ export default function Register() {
                 </button>
               </div>
               {errors.confirmPassword && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.confirmPassword}</p>}
+            </motion.div>
+            
+            <motion.div variants={itemVariants} className="mb-6">
+              <label htmlFor="registrationCode" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Kode Registrasi <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="registrationCode"
+                  name="registrationCode"
+                  type="text"
+                  value={formData.registrationCode}
+                  onChange={handleChange}
+                  maxLength={6}
+                  className={`w-full px-4 py-3 rounded-xl ${errors.registrationCode ? 'bg-red-50 dark:bg-red-900/10 border-red-300 dark:border-red-700' : 'bg-sky-50 dark:bg-gray-700/50 border-sky-100 dark:border-gray-600'} focus:border-sky-400 dark:focus:border-sky-500 focus:ring-2 focus:ring-sky-300 dark:focus:ring-sky-700 outline-none transition-all duration-300 text-gray-800 dark:text-white text-center text-2xl font-bold tracking-widest`}
+                  placeholder="000000"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                />
+              </div>
+              {errors.registrationCode && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.registrationCode}</p>}
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Masukkan kode registrasi 6 digit yang diberikan oleh admin
+              </p>
             </motion.div>
             
             <motion.div variants={itemVariants} className="mb-6">

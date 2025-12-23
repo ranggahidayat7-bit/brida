@@ -82,8 +82,8 @@ export async function POST(request) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
       
-      // Create unique public_id
-      const publicId = `documents/application-letter-${session.user.id}-${Date.now()}`;
+      // Create unique public_id (tanpa folder karena akan di-set di uploadToCloudinary)
+      const publicId = `application-letter-${session.user.id}-${Date.now()}`;
       
       // Upload ke Cloudinary
       console.log('Uploading document to Cloudinary...');

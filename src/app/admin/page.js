@@ -20,8 +20,11 @@ export default function AdminDashboard() {
   const [recentActivities, setRecentActivities] = useState([]);
   const [attendanceTrend, setAttendanceTrend] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [registrationCode, setRegistrationCode] = useState(null);
+  const [codeLoading, setCodeLoading] = useState(false);
 
   useEffect(() => {
+    fetchRegistrationCode();
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -158,6 +161,40 @@ export default function AdminDashboard() {
 
     fetchData();
   }, []);
+
+  const fetchRegistrationCode = async () => {
+    try {
+      const response = await fetch('/api/admin/registration-code');
+      if (response.ok) {
+        const data = await response.json();
+        setRegistrationCode(data);
+      }
+    } catch (error) {
+      console.error('Error fetching registration code:', error);
+    }
+  };
+
+  const generateNewCode = async () => {
+    try {
+      setCodeLoading(true);
+      const response = await fetch('/api/admin/registration-code', {
+        method: 'POST',
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setRegistrationCode(data);
+        alert('Kode registrasi baru berhasil dibuat!');
+      } else {
+        const errorData = await response.json();
+        alert('Gagal membuat kode: ' + errorData.message);
+      }
+    } catch (error) {
+      console.error('Error generating code:', error);
+      alert('Error generating code');
+    } finally {
+      setCodeLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -313,6 +350,65 @@ export default function AdminDashboard() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Registration Code Card */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-8">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">Kode Registrasi</h2>
+          <button
+            onClick={generateNewCode}
+            disabled={codeLoading}
+            className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+          >
+            {codeLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span>Generating...</span>
+              </>
+            ) : (
+              <>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Generate Kode Baru</span>
+              </>
+            )}
+          </button>
+        </div>
+        {registrationCode && registrationCode.code ? (
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-lg p-6 text-center">
+              <p className="text-sm text-white/80 mb-2">Kode Registrasi Aktif</p>
+              <p className="text-4xl font-bold text-white tracking-widest mb-2">{registrationCode.code}</p>
+              {registrationCode.hoursRemaining !== undefined && (
+                <p className="text-sm text-white/80">
+                  Berlaku hingga: {format(new Date(registrationCode.expiresAt), 'dd MMM yyyy, HH:mm', { locale: id })}
+                  <br />
+                  <span className="text-yellow-200">
+                    {registrationCode.isExpired 
+                      ? '⚠️ Kode sudah kadaluarsa' 
+                      : `⏰ Tersisa: ${registrationCode.hoursRemaining} jam ${registrationCode.minutesRemaining} menit`}
+                  </span>
+                </p>
+              )}
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Kode ini akan otomatis berubah setiap 6 jam. Berikan kode ini kepada calon pengguna yang ingin mendaftar.
+            </p>
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <p className="text-gray-600 dark:text-gray-400 mb-4">Belum ada kode registrasi aktif</p>
+            <button
+              onClick={generateNewCode}
+              disabled={codeLoading}
+              className="px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:opacity-50"
+            >
+              {codeLoading ? 'Generating...' : 'Buat Kode Baru'}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">

@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import User from '@/models/User';
+import RegistrationCode from '@/models/RegistrationCode';
 
 export async function POST(request) {
   try {
-    const { username, email, password, name } = await request.json();
+    const { username, email, password, name, registrationCode } = await request.json();
 
     // Validasi input
-    if (!username || !email || !password || !name) {
+    if (!username || !email || !password || !name || !registrationCode) {
       return NextResponse.json(
-        { message: 'Semua field harus diisi' },
+        { message: 'Semua field harus diisi termasuk kode registrasi' },
         { status: 400 }
       );
     }
@@ -34,6 +35,15 @@ export async function POST(request) {
       return NextResponse.json(
         { message: errorMessage },
         { status: 503 }
+      );
+    }
+
+    // Validasi registration code
+    const isValidCode = await RegistrationCode.validateCode(registrationCode);
+    if (!isValidCode) {
+      return NextResponse.json(
+        { message: 'Kode registrasi tidak valid atau sudah kadaluarsa' },
+        { status: 400 }
       );
     }
 
