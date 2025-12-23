@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -54,13 +55,25 @@ export default function DashboardNavbar() {
                 </svg>
               </button>
               
-              <Link href="/dashboard" className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-full bg-sky-500 flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  </svg>
+              <Link href="/dashboard" className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-2xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/70 dark:border-gray-700/80">
+                  <Image
+                    src="/images/brida.png"
+                    alt="Logo BRIDA Kota Semarang"
+                    width={40}
+                    height={40}
+                    className="object-contain"
+                    priority
+                  />
                 </div>
-                <h1 className="text-xl font-bold text-gray-800 dark:text-white">Sistem Presensi</h1>
+                <div className="flex flex-col leading-tight">
+                  <h1 className="text-sm font-semibold text-gray-800 dark:text-white">
+                    Sistem Presensi BRIDA
+                  </h1>
+                  <span className="text-[10px] font-medium text-sky-600 dark:text-sky-300 uppercase tracking-wide">
+                    Kota Semarang
+                  </span>
+                </div>
               </Link>
             </div>
             

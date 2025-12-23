@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import { Eye, EyeOff, Moon, Sun, LogIn } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -109,11 +110,26 @@ export default function Login() {
         {/* Card dengan efek Neumorphism */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft p-8 mx-auto backdrop-blur-sm border border-sky-100 dark:border-gray-700 transition-all duration-300">
           <motion.div variants={itemVariants} className="text-center mb-8">
-            <div className="mx-auto w-20 h-20 mb-4 bg-sky-100 dark:bg-sky-900/30 rounded-full flex items-center justify-center">
-              <LogIn className="w-10 h-10 text-sky-500 dark:text-sky-400" />
+            <div className="mx-auto mb-4 flex flex-col items-center space-y-3">
+              <div className="w-24 h-24 rounded-3xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/60 dark:border-gray-700/80">
+                <Image
+                  src="/images/brida.png"
+                  alt="Logo BRIDA Kota Semarang"
+                  width={120}
+                  height={120}
+                  className="object-contain"
+                  priority
+                />
+              </div>
+              <p className="text-xs font-semibold tracking-wide text-sky-700 dark:text-sky-300 uppercase">
+                Badan Riset dan Inovasi Daerah Kota Semarang
+              </p>
+            </div>
+            <div className="mx-auto w-16 h-16 mb-3 bg-sky-100 dark:bg-sky-900/30 rounded-2xl flex items-center justify-center">
+              <LogIn className="w-8 h-8 text-sky-500 dark:text-sky-400" />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Selamat Datang</h1>
-            <p className="text-gray-600 dark:text-gray-300 mt-2">Masuk ke akun Anda</p>
+            <p className="text-gray-600 dark:text-gray-300 mt-2">Masuk ke akun Sistem Presensi BRIDA</p>
           </motion.div>
           
           {error && (

@@ -113,7 +113,7 @@ export async function GET(request) {
     workbook.creator = 'Sistem Presensi';
     workbook.created = new Date();
     
-    // Worksheet 1: Data presensi detail
+    // Add worksheet
     const worksheet = workbook.addWorksheet('Data Presensi');
     
     // Set standard check-in time (08:30 AM)
@@ -155,10 +155,6 @@ export async function GET(request) {
       }
     });
     
-    // Prepare struktur untuk statistik per user (untuk data primer TA)
-    // Akan digunakan untuk menghitung rata-rata durasi presensi per orang.
-    const userStats = {};
-    
     // Add data rows
     attendances.forEach((attendance, index) => {
       const user = userMap[attendance.userId.toString()] || {};
@@ -186,33 +182,6 @@ export async function GET(request) {
             latenessDuration = `${seconds} detik`;
           }
         }
-      }
-      
-      // Hitung durasi presensi (jika ada jam masuk & pulang)
-      let durationMinutes = null;
-      if (attendance.checkInTime && attendance.checkOutTime) {
-        const checkIn = new Date(attendance.checkInTime);
-        const checkOut = new Date(attendance.checkOutTime);
-        const diffMsDuration = checkOut - checkIn;
-        if (diffMsDuration > 0) {
-          durationMinutes = diffMsDuration / (1000 * 60);
-        }
-      }
-      
-      // Update statistik per user
-      const userKey = attendance.userId.toString();
-      if (!userStats[userKey]) {
-        userStats[userKey] = {
-          name: user.name || 'N/A',
-          totalRecords: 0,
-          withDuration: 0,
-          totalDurationMinutes: 0
-        };
-      }
-      userStats[userKey].totalRecords += 1;
-      if (durationMinutes !== null) {
-        userStats[userKey].withDuration += 1;
-        userStats[userKey].totalDurationMinutes += durationMinutes;
       }
       
       worksheet.addRow({
@@ -251,61 +220,6 @@ export async function GET(request) {
           right: { style: 'thin' }
         };
       });
-    });
-    
-    // Worksheet 2: Ringkasan presensi per user (untuk data primer / analisis TA)
-    const summarySheet = workbook.addWorksheet('Ringkasan Presensi');
-    summarySheet.columns = [
-      { header: 'No', key: 'no', width: 5 },
-      { header: 'Nama', key: 'name', width: 25 },
-      { header: 'Jumlah Presensi', key: 'totalRecords', width: 18 },
-      { header: 'Jumlah dengan Jam Keluar', key: 'withDuration', width: 24 },
-      { header: 'Rata-rata Durasi (menit)', key: 'avgMinutes', width: 24 },
-    ];
-    
-    // Header styling
-    summarySheet.getRow(1).font = { bold: true };
-    summarySheet.getRow(1).fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FFFCE4EC' }
-    };
-    
-    // Isi data ringkasan
-    let summaryRowIndex = 2;
-    Object.entries(userStats).forEach(([userId, stats], idx) => {
-      if (stats.withDuration === 0) return; // skip kalau tidak ada data durasi
-      const avgMinutes = stats.totalDurationMinutes / stats.withDuration;
-      summarySheet.addRow({
-        no: idx + 1,
-        name: stats.name,
-        totalRecords: stats.totalRecords,
-        withDuration: stats.withDuration,
-        avgMinutes: Number(avgMinutes.toFixed(2)),
-      });
-      summaryRowIndex++;
-    });
-    
-    // Border & alternating row styling untuk ringkasan
-    summarySheet.eachRow((row, rowNumber) => {
-      row.eachCell((cell) => {
-        cell.border = {
-          top: { style: 'thin' },
-          left: { style: 'thin' },
-          bottom: { style: 'thin' },
-          right: { style: 'thin' }
-        };
-      });
-      
-      if (rowNumber > 1 && rowNumber % 2 === 0) {
-        row.eachCell((cell) => {
-          cell.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: 'FFF9EBEA' }
-          };
-        });
-      }
     });
     
     // Apply alternating row colors for better readability
