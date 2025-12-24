@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Home() {
   const router = useRouter();
@@ -62,11 +63,14 @@ export default function Home() {
                 <div className="h-64 md:h-full bg-gradient-to-r from-rose-50 to-rose-200 p-8 flex items-center justify-center">
                   <div className="relative w-full h-full flex items-center justify-center">
                     <div className="relative text-center">
-                      <div className="w-40 h-40 mx-auto bg-white rounded-3xl flex items-center justify-center shadow-2xl border border-rose-100/80 overflow-hidden relative">
-                        <img
+                      <div className="w-40 h-40 mx-auto bg-white rounded-3xl flex items-center justify-center shadow-2xl border border-rose-100/80 overflow-hidden relative p-3">
+                        <Image
                           src="/images/brida.png"
                           alt="Logo BRIDA Kota Semarang"
-                          className="w-full h-full object-contain p-3"
+                          width={140}
+                          height={140}
+                          className="object-contain"
+                          priority
                         />
                       </div>
                       <h3 className="mt-6 text-xl font-semibold text-gray-900 leading-normal">
