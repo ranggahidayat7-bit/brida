@@ -84,15 +84,11 @@ export default function DashboardNavbar() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <div className="hidden md:flex items-center space-x-1 text-gray-600 dark:text-gray-300 bg-sky-50 dark:bg-gray-800 px-3 py-1.5 rounded-full">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="hidden md:flex items-center space-x-1 text-gray-600 bg-gray-50 px-3 py-1.5 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span className="text-sm font-medium">{currentTime}</span>
-              </div>
-              {/* Theme Toggle */}
-              <div className="hidden md:flex">
-                <ThemeToggle />
               </div>
               <div className="relative">
                 <NotificationBell />
@@ -189,7 +185,6 @@ export default function DashboardNavbar() {
                 <h2 className="text-lg font-bold text-gray-800 dark:text-white">Menu</h2>
               </div>
               <div className="flex items-center space-x-2">
-                <ThemeToggle />
                 <button 
                   onClick={() => setIsMenuOpen(false)}
                   className="p-2 rounded-full bg-sky-50 dark:bg-gray-800 text-sky-500 dark:text-sky-400 hover:bg-sky-100 dark:hover:bg-gray-700 transition-colors"

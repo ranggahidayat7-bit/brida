@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
-import { useTheme } from 'next-themes';
-import { Eye, EyeOff, Moon, Sun, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -15,10 +14,8 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [mounted, setMounted] = useState(false);
   
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
   
   // Redirect jika sudah login
@@ -32,10 +29,6 @@ export default function Login() {
     }
   }, [session, router]);
   
-  // Mengatasi hydration mismatch dengan next-themes
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -85,22 +78,7 @@ export default function Login() {
   };
   
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 to-white dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
-      {/* Toggle tema (light/dark mode) */}
-      {mounted && (
-        <button 
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-soft backdrop-blur-sm transition-all duration-300 hover:scale-110"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-5 h-5 text-amber-400" />
-          ) : (
-            <Moon className="w-5 h-5 text-sky-700" />
-          )}
-        </button>
-      )}
-      
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-gray-50 to-white">
       <motion.div 
         className="w-full max-w-md"
         initial="hidden"
@@ -108,7 +86,7 @@ export default function Login() {
         variants={containerVariants}
       >
         {/* Card dengan efek Neumorphism */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft p-8 mx-auto backdrop-blur-sm border border-sky-100 dark:border-gray-700 transition-all duration-300">
+        <div className="bg-white rounded-2xl shadow-soft p-8 mx-auto backdrop-blur-sm border border-gray-100 transition-all duration-300">
           <motion.div variants={itemVariants} className="text-center mb-8">
             <div className="mx-auto mb-4 flex flex-col items-center space-y-3">
               <div className="w-24 h-24 rounded-3xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/60 dark:border-gray-700/80">

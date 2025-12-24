@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
-import { useTheme } from 'next-themes';
-import { Eye, EyeOff, Moon, Sun, UserPlus, Check, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, Check, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -25,10 +24,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [mounted, setMounted] = useState(false);
   
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
   
   // Redirect jika sudah login
@@ -42,10 +39,6 @@ export default function Register() {
     }
   }, [session, router]);
   
-  // Mengatasi hydration mismatch dengan next-themes
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -189,22 +182,7 @@ export default function Register() {
   };
   
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 to-white dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
-      {/* Toggle tema (light/dark mode) */}
-      {mounted && (
-        <button 
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="absolute top-4 right-4 p-2 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-soft backdrop-blur-sm transition-all duration-300 hover:scale-110"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-5 h-5 text-amber-400" />
-          ) : (
-            <Moon className="w-5 h-5 text-sky-700" />
-          )}
-        </button>
-      )}
-      
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-gray-50 to-white">
       <motion.div 
         className="w-full max-w-md"
         initial="hidden"
@@ -215,12 +193,12 @@ export default function Register() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-soft p-8 mx-auto backdrop-blur-sm border border-sky-100 dark:border-gray-700 transition-all duration-300">
           <motion.div variants={itemVariants} className="text-center mb-8">
             <div className="mx-auto mb-4 flex flex-col items-center space-y-3">
-              <div className="w-24 h-24 rounded-3xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/60 dark:border-gray-700/80">
+              <div className="w-28 h-28 rounded-3xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/60 dark:border-gray-700/80">
                 <Image
                   src="/images/brida.png"
                   alt="Logo BRIDA Kota Semarang"
-                  width={120}
-                  height={120}
+                  width={130}
+                  height={130}
                   className="object-contain"
                   priority
                 />
@@ -228,9 +206,6 @@ export default function Register() {
               <p className="text-xs font-semibold tracking-wide text-sky-700 dark:text-sky-300 uppercase">
                 Badan Riset dan Inovasi Daerah Kota Semarang
               </p>
-            </div>
-            <div className="mx-auto w-16 h-16 mb-3 bg-sky-100 dark:bg-sky-900/30 rounded-2xl flex items-center justify-center">
-              <UserPlus className="w-8 h-8 text-sky-500 dark:text-sky-400" />
             </div>
             <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Buat Akun Baru</h1>
             <p className="text-gray-600 dark:text-gray-300 mt-2">Daftar untuk mengakses Sistem Presensi BRIDA</p>
