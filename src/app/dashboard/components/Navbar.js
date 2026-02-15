@@ -137,17 +137,6 @@ export default function DashboardNavbar() {
                         </svg>
                         <span>Profil Saya</span>
                       </Link>
-                      
-                      <Link 
-                        href="/dashboard/tasks" 
-                        className="flex items-center space-x-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-sky-50 dark:hover:bg-gray-800 transition-colors"
-                        onClick={() => setIsDropdownOpen(false)}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>Upload Tugas</span>
-                      </Link>
                     </div>
                     
                     <div className="py-1 border-t border-sky-100 dark:border-gray-800">

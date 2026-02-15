@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import DashboardNavbar from './components/Navbar';
-import DashboardSidebar from './components/Sidebar';
 
 // Komponen StatusCard dengan animasi hover
 const StatusCard = ({ title, value, icon, status }) => {
@@ -39,49 +38,6 @@ const StatusCard = ({ title, value, icon, status }) => {
         "text-gray-800"
       )}>{value}</p>
     </motion.div>
-  );
-};
-
-// Komponen QuickLinkCard dengan efek hover 3D
-const QuickLinkCard = ({ title, description, href, icon }) => {
-  return (
-    <Link href={href}>
-      <motion.div 
-        className="group relative bg-white rounded-2xl p-6 shadow-lg overflow-hidden border border-gray-100 h-full"
-        whileHover={{ 
-          scale: 1.02,
-          rotateY: 5,
-          rotateX: -5,
-          transition: { duration: 0.2 }
-        }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        {/* Background gradient effect */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-        
-        {/* Sparkle effects */}
-        <div className="absolute top-0 right-0 -mt-3 -mr-3 w-24 h-24 bg-primary-100 rounded-full opacity-0 group-hover:opacity-20 transition-all duration-300 transform group-hover:scale-150"></div>
-        
-        <div className="relative z-10">
-          <div className="flex items-center mb-3">
-            <div className="p-2 bg-primary-100 text-primary-600 rounded-lg mr-3">
-              {icon}
-            </div>
-            <h3 className="text-lg font-bold text-gray-800">{title}</h3>
-          </div>
-          <p className="text-gray-600">{description}</p>
-          
-          <div className="mt-4 flex items-center text-primary-500 font-medium">
-            <span>Lihat detail</span>
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 ml-1 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </div>
-        </div>
-      </motion.div>
-    </Link>
   );
 };
 
@@ -145,12 +101,7 @@ export default function Dashboard() {
     <>
       <DashboardNavbar />
       <div className="pt-24 pb-10 px-4 bg-gray-50 min-h-screen">
-        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-6">
-          {/* Sidebar hanya ditampilkan pada tampilan mobile */}
-          <div className="lg:hidden">
-            <DashboardSidebar />
-          </div>
-          
+        <div className="max-w-6xl mx-auto">
           <div className="flex-1">
             {/* Welcome Card with Meteor Effect */}
             <motion.div 
@@ -504,63 +455,6 @@ export default function Dashboard() {
                     )}
                   </div>
                 </motion.div>
-              </div>
-            </motion.div>
-
-            {/* Quick Links Section */}
-            <motion.div 
-              className="bg-white rounded-2xl shadow-lg p-8 card-hover-effect"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
-              <h2 className="text-2xl font-bold mb-6 flex items-center text-gray-800">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-2 text-primary-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                Akses Cepat
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <QuickLinkCard 
-                  title="Upload Tugas" 
-                  description="Upload tugas baru untuk direview admin"
-                  href="/dashboard/tasks"
-                  icon={
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                    </svg>
-                  }
-                />
-                <QuickLinkCard 
-                  title="Lihat Tugas Saya" 
-                  description="Lihat status dan komentar tugas yang sudah diupload"
-                  href="/dashboard/tasks"
-                  icon={
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  }
-                />
-                <QuickLinkCard 
-                  title="Riwayat Presensi" 
-                  description="Lihat riwayat presensi Anda"
-                  href="/dashboard/history"
-                  icon={
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  }
-                />
-                <QuickLinkCard 
-                  title="Profil Saya" 
-                  description="Kelola informasi profil Anda"
-                  href="/dashboard/profile"
-                  icon={
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                  }
-                />
               </div>
             </motion.div>
           </div>

@@ -28,16 +28,6 @@ export default function DashboardSidebar() {
           </Link>
           
           <Link 
-            href="/dashboard/tasks" 
-            className="flex items-center space-x-2 p-3 rounded-xl hover:bg-sky-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300 font-medium transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>Tugas</span>
-          </Link>
-          
-          <Link 
             href="/dashboard/profile" 
             className="flex items-center space-x-2 p-3 rounded-xl hover:bg-sky-50 dark:hover:bg-gray-700/50 text-gray-700 dark:text-gray-300 font-medium transition-colors"
           >

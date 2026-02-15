@@ -6,7 +6,6 @@ import { signIn, useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, UserPlus, Check, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -194,13 +193,10 @@ export default function Register() {
           <motion.div variants={itemVariants} className="text-center mb-8">
             <div className="mx-auto mb-4 flex flex-col items-center space-y-3">
               <div className="w-28 h-28 rounded-3xl bg-white dark:bg-gray-900 shadow-soft-lg flex items-center justify-center overflow-hidden border border-sky-100/60 dark:border-gray-700/80">
-                <Image
-                  src="/images/brida.png"
+                <img
+                  src="https://i.ibb.co/gLn3DK19/brida.png"
                   alt="Logo BRIDA Kota Semarang"
-                  width={130}
-                  height={130}
-                  className="object-contain"
-                  priority
+                  className="w-full h-full object-contain"
                 />
               </div>
               <p className="text-xs font-semibold tracking-wide text-sky-700 dark:text-sky-300 uppercase">
