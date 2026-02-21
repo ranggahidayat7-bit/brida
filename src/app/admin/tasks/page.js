@@ -42,8 +42,8 @@ export default function AdminTasksPage() {
     try {
       setLoading(true);
       const url = selectedStatus === 'all'
-        ? `/api/admin/tasks?page=${page}&limit=20`
-        : `/api/admin/tasks?status=${selectedStatus}&page=${page}&limit=20`;
+        ? `/api/admin/tasks?page=${page}&limit=10`
+        : `/api/admin/tasks?status=${selectedStatus}&page=${page}&limit=10`;
       const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();

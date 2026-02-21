@@ -19,7 +19,7 @@ export default function IdentitiesManagement() {
     university: ''
   });
   const [universities, setUniversities] = useState([]);
-  const itemsPerPage = 6; // Pagination dengan 6 item per halaman
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchUsers();

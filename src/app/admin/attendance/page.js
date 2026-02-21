@@ -26,7 +26,7 @@ export default function AttendancePage() {
     late: 0,
     absent: 0
   });
-  const itemsPerPage = 6;  // Show 6 items per page
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchAttendances();

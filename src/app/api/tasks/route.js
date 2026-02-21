@@ -20,19 +20,31 @@ export async function GET(request) {
     
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
+    const page = parseInt(searchParams.get('page')) || 1;
+    const limit = parseInt(searchParams.get('limit')) || 10;
+    const skip = (page - 1) * limit;
     
-    // Build query
     const query = { userId: session.user.id };
     if (status && ['pending', 'review', 'revision', 'done'].includes(status)) {
       query.status = status;
     }
     
-    const tasks = await Task.find(query)
-      .sort({ createdAt: -1 })
-      .populate('userId', 'name email')
-      .lean();
+    const [tasks, total] = await Promise.all([
+      Task.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate('userId', 'name email')
+        .lean(),
+      Task.countDocuments(query),
+    ]);
     
-    return NextResponse.json({ tasks });
+    return NextResponse.json({ 
+      tasks, 
+      total, 
+      page, 
+      totalPages: Math.ceil(total / limit) 
+    });
   } catch (error) {
     console.error('Error fetching tasks:', error);
     return NextResponse.json(
